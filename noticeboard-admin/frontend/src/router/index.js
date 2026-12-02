@@ -7,6 +7,7 @@ import {
 } from 'vue-router';
 import routes from './routes';
 import { useUserStore } from 'stores/user';
+import { useMfaStore } from 'stores/mfa';
 import { Notify } from 'quasar';
 
 /*
@@ -38,6 +39,13 @@ export default defineRouter(function (/* { store, ssrContext } */) {
   // 네비게이션 가드 시작
   Router.beforeEach((to, from, next) => {
     const userStore = useUserStore();
+    const mfaStore = useMfaStore();
+
+    // 메모리 토큰이 사라진 새로고침, 직접 접근은 1차 로그인부터 다시 진행한다.
+    if (['/auth/email-verify', '/auth/qr-verify', '/2fa/select'].includes(to.path)
+        && !mfaStore.mfaToken) {
+      return next({ path: '/login' });
+    }
 
     const isLoggedIn = userStore.isLoggedIn;
     const userRole = userStore.userRole;

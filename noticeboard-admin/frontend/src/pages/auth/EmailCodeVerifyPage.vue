@@ -60,15 +60,14 @@
 <script setup>
 import { ref } from 'vue';
 import { api } from 'boot/axios';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
+import { useMfaChallenge } from 'src/composables/useMfaChallenge';
 import { useUserStore } from 'stores/user';
 import { useFcmStore } from 'stores/fcm';
 import { Notify } from 'quasar';
 
-const route = useRoute();
 const router = useRouter();
-const email = route.query.email;
-const username = route.query.username;
+const { mfaStore, handleMfaError } = useMfaChallenge();
 const userStore = useUserStore();
 const fcmStore = useFcmStore();
 const code = ref('');
@@ -83,8 +82,7 @@ const onSubmit = async () => {
     const { data } = await api.post(
       '/email-verify',
       {
-        email: email,
-        username: username,
+        mfaToken: mfaStore.mfaToken,
         authenticationCode: code.value,
         fcmToken: fcmToken || null,
       },
@@ -105,9 +103,10 @@ const onSubmit = async () => {
       data.role,
     ); // 토큰 저장
 
+    mfaStore.clear();
     router.push({ path: '/' }); // 메인 페이지로 이동
   } catch (err) {
-    console.error(err);
+    if (handleMfaError(err)) return;
     Notify.create({
       type: 'negative',
       message: '인증에 실패했습니다. 다시 시도하세요.',
@@ -121,15 +120,14 @@ const resendCode = async () => {
   resending.value = true;
   try {
     await api.post('/resend-code', {
-      email: email,
-      username: username,
+      mfaToken: mfaStore.mfaToken,
     });
     Notify.create({
       type: 'info',
       message: '인증 코드가 이메일로 전송되었습니다.',
     });
   } catch (err) {
-    console.error(err);
+    if (handleMfaError(err)) return;
     Notify.create({
       type: 'negative',
       message: '코드 전송 중 오류가 발생했습니다.',
@@ -140,7 +138,7 @@ const resendCode = async () => {
 };
 
 const chooseOtherMethod = () => {
-  router.push({ path: '/2fa/select', query: { email, username } });
+  router.push({ path: '/2fa/select' });
 };
 </script>
 

@@ -51,15 +51,15 @@
 <script setup>
 import { ref } from 'vue';
 import { api } from 'boot/axios';
-import { useRoute } from 'vue-router';
+import { useMfaChallenge } from 'src/composables/useMfaChallenge';
+import { useFcmStore } from 'stores/fcm';
 import { useUserStore } from 'stores/user';
 import { Notify } from 'quasar';
 import { useRouter } from 'vue-router';
 
-const route = useRoute();
 const router = useRouter();
-const email = route.query.email;
-const username = route.query.username;
+const { mfaStore, handleMfaError } = useMfaChallenge();
+const fcmStore = useFcmStore();
 const userStore = useUserStore();
 const code = ref('');
 const loading = ref(false);
@@ -71,9 +71,9 @@ const onSubmit = async () => {
     const { data } = await api.post(
       '/qr-verify',
       {
-        email: email,
-        username: username,
+        mfaToken: mfaStore.mfaToken,
         authenticationCode: code.value,
+        fcmToken: fcmStore.getToken || null,
       },
       { withCredentials: true },
     );
@@ -92,9 +92,10 @@ const onSubmit = async () => {
       data.role,
     ); // 토큰 저장
 
+    mfaStore.clear();
     router.push({ path: '/' }); // 메인 페이지로 이동
   } catch (err) {
-    console.error(err);
+    if (handleMfaError(err)) return;
     Notify.create({
       type: 'negative',
       message: '인증에 실패했습니다. 다시 시도하세요.',
@@ -105,7 +106,7 @@ const onSubmit = async () => {
 };
 
 const chooseOtherMethod = () => {
-  router.push({ path: '/2fa/select', query: { email, username } });
+  router.push({ path: '/2fa/select' });
 };
 </script>
 

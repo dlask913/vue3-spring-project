@@ -32,7 +32,7 @@
           <q-item-section>
             <q-item-label>QR 코드 인증</q-item-label>
             <q-item-label caption>
-              모바일 앱을 통해 QR 코드를 스캔합니다.
+              인증 앱에서 생성된 6자리 OTP를 입력합니다.
             </q-item-label>
           </q-item-section>
           <q-item-section side>
@@ -67,19 +67,16 @@
 </template>
 
 <script setup>
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const route = useRoute();
-const email = route.query.email;
-const username = route.query.username;
 
 const selectOption = option => {
   // 선택된 옵션에 따라 해당 인증 페이지로 라우팅
   if (option === 'email') {
-    router.push({ path: '/auth/email-verify', query: { email, username } });
+    router.push({ path: '/auth/email-verify' });
   } else if (option === 'qr_code') {
-    router.push({ path: '/auth/qr-verify', query: { email, username } });
+    router.push({ path: '/auth/qr-verify' });
   } else if (option === 'sms') {
     router.push({ path: '/auth/sms-verify' });
   }
