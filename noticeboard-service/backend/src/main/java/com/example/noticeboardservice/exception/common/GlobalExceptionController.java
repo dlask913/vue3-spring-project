@@ -5,12 +5,22 @@ import com.example.noticeboardservice.exception.member.MemberDuplicateException;
 import com.example.noticeboardservice.exception.member.MemberNotFoundException;
 import com.example.noticeboardservice.exception.member.PasswordMismatchException;
 import com.example.noticeboardservice.exception.product.BidPriceBelowCurrentException;
+import com.example.noticeboardservice.exception.product.ProductNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionController {
+
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<ExceptionDto> handleProductNotFoundException(ProductNotFoundException e) {
+        final ExceptionDto responseError = ExceptionDto.builder()
+                .status(e.getStatus())
+                .message(e.getMessage())
+                .build();
+        return ResponseEntity.status(responseError.getStatus()).body(responseError);
+    }
 
     @ExceptionHandler(PasswordMismatchException.class)
     public ResponseEntity<ExceptionDto> handlePasswordMismatchException(PasswordMismatchException e) {

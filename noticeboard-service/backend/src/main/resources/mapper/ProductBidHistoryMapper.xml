@@ -1,5 +1,13 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.noticeboardservice.mapper.product.ProductBidHistoryMapper">
+    <!-- 입찰 이력이 없어도 동일 상품의 가격 검증과 저장을 직렬화한다. 트랜잭션 종료 시 잠금이 해제된다. -->
+    <select id="lockProductAndFindStandardPrice" parameterType="long" resultType="java.lang.Integer" flushCache="true">
+        SELECT standard_price
+        FROM products
+        WHERE id = #{productId}
+        FOR UPDATE
+    </select>
+
     <!-- 가격 등록 -->
     <insert id="addBidHistory" parameterType="ProductBidDto" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO bid_history (bid_price, customer_id, product_id)

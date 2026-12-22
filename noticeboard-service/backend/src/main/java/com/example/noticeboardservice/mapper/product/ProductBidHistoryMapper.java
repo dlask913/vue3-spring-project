@@ -7,6 +7,7 @@ import java.util.List;
 
 @Mapper
 public interface ProductBidHistoryMapper {
+    Integer lockProductAndFindStandardPrice(Long productId);
     int addBidHistory(ProductBidDto productBidDto);
     ProductBidDto findLatestBidHistory(Long productId);
     void deleteAll();
