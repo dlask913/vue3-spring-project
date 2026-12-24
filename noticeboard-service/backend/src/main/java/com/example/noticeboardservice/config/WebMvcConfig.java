@@ -21,7 +21,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/images/**") // 해당 url로 시작하는 경우
+        registry.addResourceHandler("/images/**", "/files/**") // 업로드 파일의 저장 url 은 /files 로 시작
             .addResourceLocations(uploadPath); // uploadPath 에 설정한 폴더를 기준으로 파일을 읽어옴
 
         registry.addResourceHandler("/image/**") // default img 접속 경로
@@ -37,6 +37,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/css/**",
                         "/js/**",
                         "/images/**",
+                        "/files/**",
                         "/image/**",
                         "/favicon.ico",
                         "/error"

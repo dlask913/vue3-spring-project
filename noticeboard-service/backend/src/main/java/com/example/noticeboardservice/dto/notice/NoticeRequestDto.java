@@ -11,7 +11,7 @@ public class NoticeRequestDto {
     String title;
     String content;
     Long memberId;
-    PostType postType;
+    PostType postType = PostType.POST; // JSON 요청은 빌더를 거치지 않으므로 기본값 지정
 
     @Builder
     public NoticeRequestDto(Long id, String title, String content, Long memberId) {

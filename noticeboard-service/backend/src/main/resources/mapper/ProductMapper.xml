@@ -54,7 +54,7 @@
         )
 
         SELECT A.id, A.title, A.content, A.category, A.standard_price, A.owner_id,
-            COALESCE(B.file_url, '/image/productDefaultImg.jpg') AS img_url, A.post_date
+            COALESCE(B.file_url, '/image/productDefaultImg.jpg') AS img_url, A.post_date, A.deadline
         FROM products A
             LEFT JOIN ProductImg B ON A.id = B.type_id
     </select>
@@ -72,7 +72,7 @@
         )
 
         SELECT A.id, A.title, A.content, A.category, COALESCE(C.bid_price, A.standard_price) AS standard_price,
-            A.owner_id, COALESCE(B.file_url, '/image/productDefaultImg.jpg') AS img_url, A.post_date
+            A.owner_id, COALESCE(B.file_url, '/image/productDefaultImg.jpg') AS img_url, A.post_date, A.deadline
         FROM products A
             LEFT JOIN ProductImg B ON A.id = B.type_id
             LEFT JOIN RankedBids C ON A.id = C.product_id AND C.latest = 1
@@ -92,25 +92,32 @@
             SELECT *
             FROM files
             WHERE file_type = 'PRODUCT'
+        ),
+        RankedBids AS (
+            SELECT product_id, bid_price, customer_id,
+            ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY created_at DESC, id DESC) AS latest
+            FROM bid_history
         )
 
-        SELECT A.id, A.title, A.content, A.category, A.standard_price, A.owner_id,
-            COALESCE(B.file_url, '/image/productDefaultImg.jpg') AS img_url, A.post_date
+        SELECT A.id, A.title, A.content, A.category, COALESCE(C.bid_price, A.standard_price) AS standard_price,
+            A.owner_id, COALESCE(B.file_url, '/image/productDefaultImg.jpg') AS img_url, A.post_date, A.deadline
         FROM products A
             LEFT JOIN ProductImg B ON A.id = B.type_id
-        WHERE category = #{category}
+            LEFT JOIN RankedBids C ON A.id = C.product_id AND C.latest = 1
+        WHERE A.category = #{category}
+        ORDER BY A.post_date DESC
     </select>
 
     <select id="findProductsByMemberId" resultMap="ProductResponseDtoMap">
         SELECT id, title, content, category, NULL AS standard_price, owner_id AS owner_id,
-            NULL AS img_url, post_date
+            NULL AS img_url, post_date, deadline
         FROM products
         WHERE owner_id = #{memberId}
     </select>
 
     <select id="findProductsByDeadline" resultMap="ProductResponseDtoMap">
         SELECT id, title, content, category, NULL AS standard_price, owner_id AS owner_id,
-            NULL AS img_url, post_date
+            NULL AS img_url, post_date, deadline
         FROM products
         WHERE deadline = CURRENT_DATE
     </select>
@@ -127,6 +134,7 @@
             <arg column="img_url" javaType="java.lang.String"/>
             <arg column="owner_id" javaType="java.lang.Long"/>
             <arg column="post_date" javaType="java.lang.String"/>
+            <arg column="deadline" javaType="java.lang.String"/>
         </constructor>
     </resultMap>
 

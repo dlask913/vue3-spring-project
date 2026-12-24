@@ -6,6 +6,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
 
 @Service @Slf4j
@@ -15,6 +17,7 @@ public class FileService {
         String originalFilename = multipartFile.getOriginalFilename(); // image.png
         String savedFileName = createStoreFileName(originalFilename); // 서버에 저장하는 파일명 ( Random )
         try {
+            Files.createDirectories(Path.of(imgLocation)); // 폴더가 없으면 저장에 실패하므로 먼저 생성
             multipartFile.transferTo(new File(getFullPath(imgLocation, savedFileName))); // 저장
         } catch (IOException | IllegalStateException e) {
             log.error("파일 업로드가 실패하였습니다.");
