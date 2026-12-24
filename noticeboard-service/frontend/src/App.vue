@@ -1,30 +1,22 @@
 <template>
-  <Navbar />
-  <div>
-    <router-view />
-  </div>
-  <Toast />
-  <Footer />
+  <router-view />
 </template>
 
 <script setup>
-import Navbar from '@/components/common/Navbar.vue'
-import Toast from '@/components/common/Toast.vue'
-import Footer from '@/components/common/Footer.vue'
-
 import { onMounted, onUnmounted } from 'vue'
 import { Client } from '@stomp/stompjs'
 import SockJS from 'sockjs-client'
+import { hostUrl } from 'src/utils/format'
 
 let stompClient = null
 
 onMounted(() => {
   stompClient = new Client({
-    webSocketFactory: () => new SockJS('http://localhost:8080/ws-connection'),
+    webSocketFactory: () => new SockJS(hostUrl('/ws-connection')),
     reconnectDelay: 5000,
-    connectHeaders: { 'client-type': 'SERVICE' }
+    connectHeaders: { 'client-type': 'SERVICE' },
   })
-  
+
   // 연결만 맺어두면 백엔드 SessionConnectedEvent가 자동으로 카운트함
   stompClient.activate()
 })
@@ -34,7 +26,4 @@ onUnmounted(() => {
     stompClient.deactivate()
   }
 })
-
 </script>
-
-<style></style>

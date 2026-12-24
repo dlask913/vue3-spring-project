@@ -1,4 +1,4 @@
-import axios from '@/axios'
+import { api as axios } from 'boot/axios'
 
 export function getHeartStatus(memberId, commentId) {
   return axios.get(`/heart`, {

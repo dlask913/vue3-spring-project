@@ -1,4 +1,4 @@
-import axios from '@/axios'
+import { api as axios } from 'boot/axios'
 
 export function sendMessage(data) {
   return axios.post('/message', data, {
@@ -31,7 +31,7 @@ export function getSentMessagesByMemberId(memberId) {
 }
 
 export function updateReadStatus(memberId, otherId) {
-  return axios.patch(`/message/${memberId}/${otherId}/read`, {
+  return axios.patch(`/message/${memberId}/${otherId}/read`, null, {
     needsAuth: true,
   })
 }

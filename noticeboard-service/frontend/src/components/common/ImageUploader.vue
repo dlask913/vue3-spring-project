@@ -1,77 +1,71 @@
 <template>
-  <div class="image-uploader">
-    <div class="image-container">
-      <div class="image-preview">
-        <img :src="imageUrl" alt="Preview" class="profile-image" />
-        <button
-          @click="triggerFileInput"
-          class="btn btn-primary btn-sm edit-button"
-        >
-          Edit
-        </button>
-      </div>
-      <input
-        ref="fileInput"
-        type="file"
-        class="form-control"
-        @change="onFileChange"
-        style="display: none"
-      />
-    </div>
+  <div class="uploader" :class="{ 'uploader--round': round }">
+    <img :src="preview || imageUrl" alt="선택한 이미지 미리보기" />
+    <q-btn
+      outline
+      color="dark"
+      :icon="symRoundedPhotoCamera"
+      :label="label"
+      @click="fileInput.click()"
+    />
+    <input
+      ref="fileInput"
+      type="file"
+      accept="image/*"
+      hidden
+      @change="onFileChange"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import { symRoundedPhotoCamera } from '@quasar/extras/material-symbols-rounded'
 
-const props = defineProps({
-  imageUrl: {
-    type: String,
-    required: true,
-  },
+defineProps({
+  imageUrl: { type: String, required: true },
+  label: { type: String, default: '사진 변경' },
+  round: { type: Boolean, default: false },
 })
-
 const emit = defineEmits(['file-changed'])
 
-const imageUrl = ref(props.imageUrl) // 초기 이미지
+const preview = ref('')
 const fileInput = ref(null)
 
 const onFileChange = event => {
   const file = event.target.files[0]
-  if (file) {
-    const reader = new FileReader()
-    reader.onload = e => {
-      imageUrl.value = e.target.result
-      emit('file-changed', file)
-    }
-    reader.readAsDataURL(file)
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = e => {
+    preview.value = e.target.result
+    emit('file-changed', file)
   }
-}
-
-const triggerFileInput = () => {
-  fileInput.value.click()
+  reader.readAsDataURL(file)
 }
 </script>
 
-<style scoped>
-.image-container {
-  position: relative;
-  display: inline-block;
-}
+<style lang="scss" scoped>
+.uploader {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 
-.profile-image {
-  width: 200px;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 50%;
-  margin-top: 20px;
-  margin-bottom: 5px;
-}
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 24px;
+    background: var(--fill);
+  }
 
-.edit-button {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  z-index: 1;
+  &--round {
+    align-items: center;
+
+    img {
+      width: 160px;
+      border-radius: 50%;
+    }
+  }
 }
 </style>

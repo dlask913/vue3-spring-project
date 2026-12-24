@@ -1,7 +1,7 @@
-import axios from '@/axios'
+import { api as axios } from 'boot/axios'
 
 export function getNotices(option, value) {
-  return axios.get(`/notices/all?${option}=${value}`)
+  return axios.get(`/notices/all?${option}=${encodeURIComponent(value ?? '')}`)
 }
 
 export function getNoticesByPage(page, limit) {
@@ -10,7 +10,7 @@ export function getNoticesByPage(page, limit) {
 
 export function getNoticesByKeyword(page, limit, option, value, sort, order) {
   return axios.get(
-    `/notices?page=${page}&limit=${limit}&${option}=${value}&sort=${sort}&order=${order}`,
+    `/notices?page=${page}&limit=${limit}&${option}=${encodeURIComponent(value ?? '')}&sort=${sort}&order=${order}`,
   )
 }
 

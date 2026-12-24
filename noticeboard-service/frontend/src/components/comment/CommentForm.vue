@@ -1,44 +1,43 @@
 <template>
-  <div class="card">
-    <div class="card-body">
-      <div class="form-group">
-        <label class="form-label"><b>Comment</b></label>
-        <textarea
-          v-model="content"
-          class="form-control"
-          rows="3"
-          placeholder="내용을 입력하세요"
-          required
-        ></textarea>
-        <div v-if="valueError" class="text-red">
-          {{ valueError }}
-        </div>
-      </div>
-      <div class="d-flex justify-content-end mt-2">
-        <button type="submit" class="btn btn-dark" @click="onSave">저장</button>
-      </div>
-    </div>
-  </div>
+  <form class="stack" @submit.prevent="onSave">
+    <q-input
+      v-model="content"
+      outlined
+      type="textarea"
+      rows="3"
+      :label="label"
+      :error="!!valueError"
+      :error-message="valueError"
+      hide-bottom-space
+      @update:model-value="valueError = ''"
+    />
+    <q-btn
+      type="submit"
+      unelevated
+      color="dark"
+      label="등록"
+      class="self-end"
+    />
+  </form>
 </template>
+
 <script setup>
 import { ref } from 'vue'
-import { useStorageStore, useToastStore } from '@/store/index'
+import { useStorageStore, useToastStore } from 'stores/app'
 
-const props = defineProps({
-  parentId: {
-    type: String,
-  },
+defineProps({
+  label: { type: String, default: '댓글을 남겨보세요' },
 })
+const emit = defineEmits(['save'])
 
-const emit = defineEmits(['comment-saved'])
 const storage = useStorageStore()
 const toast = useToastStore()
 
 const content = ref('')
 const valueError = ref('')
 
-const onSave = async () => {
-  if (!content.value) {
+const onSave = () => {
+  if (!content.value.trim()) {
     valueError.value = '내용을 입력해주세요'
     return
   }
@@ -46,20 +45,7 @@ const onSave = async () => {
     toast.setToast('로그인을 한 사용자만 댓글을 작성할 수 있습니다.', 'danger')
     return
   }
-  valueError.value = ''
-  const data = {
-    content: content.value,
-    parentId: props.parentId,
-  }
-  emit('comment-saved', data)
+  emit('save', content.value)
   content.value = ''
 }
 </script>
-
-<style scoped>
-.text-red {
-  color: red;
-  font-size: 14px;
-  margin-top: 2px;
-}
-</style>

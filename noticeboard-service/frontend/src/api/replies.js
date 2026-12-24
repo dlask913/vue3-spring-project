@@ -1,4 +1,4 @@
-import axios from '@/axios'
+import { api as axios } from 'boot/axios'
 
 export function createReply(data) {
   return axios.post('/reply', data, {

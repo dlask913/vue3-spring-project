@@ -1,17 +1,22 @@
 <template>
-  <div :id="heartId">
-    <i
-      :class="isLike ? 'bi-suit-heart-fill' : 'bi-suit-heart'"
-      @click="toggleHeart"
-    ></i>
-    <span class="fw-lighter ms-1">{{ heartCnt }}</span>
-  </div>
+  <q-btn
+    flat
+    dense
+    :icon="isLike ? symRoundedFavoriteFill : symRoundedFavorite"
+    :text-color="isLike ? 'primary' : undefined"
+    :label="heartCnt"
+    aria-label="좋아요"
+    :aria-pressed="isLike"
+    @click="toggleHeart"
+  />
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getHeartStatus, saveHeart, removeHeart } from '@/api/hearts'
-import { useStorageStore, useToastStore } from '@/store/index'
+import { symRoundedFavorite } from '@quasar/extras/material-symbols-rounded'
+import { matFavorite as symRoundedFavoriteFill } from '@quasar/extras/material-icons'
+import { getHeartStatus, saveHeart, removeHeart } from 'src/api/hearts'
+import { useStorageStore, useToastStore } from 'stores/app'
 
 const props = defineProps({
   commentId: {
@@ -68,5 +73,3 @@ const fetchHeartStatus = async () => {
 
 onMounted(fetchHeartStatus)
 </script>
-
-<style scoped></style>

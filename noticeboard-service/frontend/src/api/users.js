@@ -1,4 +1,4 @@
-import axios from '@/axios'
+import { api as axios } from 'boot/axios'
 
 export function loginMember(data) {
   return axios.post('/login', data)
@@ -38,5 +38,7 @@ export function deleteMember(id) {
 
 // 회원 주소 검색
 export function searchAddressByKakao(query, page, limit) {
-  return axios.get(`/map?query=${query}&page=${page}&limit=${limit}`)
+  return axios.get(
+    `/map?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}`,
+  )
 }

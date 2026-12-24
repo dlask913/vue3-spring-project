@@ -1,4 +1,4 @@
-import axios from '@/axios'
+import { api as axios } from 'boot/axios'
 
 export function createProduct(productDto, productImg) {
   const formData = new FormData()
@@ -16,11 +16,13 @@ export function createProduct(productDto, productImg) {
 }
 
 export function getProducts(option, value) {
-  return axios.get(`products?${option}=${value}`)
+  return axios.get(`products?${option}=${encodeURIComponent(value ?? '')}`)
 }
 
 export function getProductsByKeyword(option, value, sort, order) {
-  return axios.get(`/products?${option}=${value}&sort=${sort}&order=${order}`)
+  return axios.get(
+    `/products?${option}=${encodeURIComponent(value ?? '')}&sort=${sort}&order=${order}`,
+  )
 }
 
 export function getProductById(productId) {
@@ -50,7 +52,7 @@ export function createProductBid(data) {
 }
 
 export function getProductsByCategory(category) {
-  return axios.get(`/products/${category}`)
+  return axios.get(`/products/${encodeURIComponent(category)}`)
 }
 
 export function getProductsByMemberId(memberId) {
