@@ -3,6 +3,7 @@ package com.example.noticeboardservice.service.member;
 import com.example.noticeboardservice.dto.file.FileInfoRequestDto;
 import com.example.noticeboardservice.dto.file.FileType;
 import com.example.noticeboardservice.dto.member.*;
+import com.example.noticeboardservice.exception.member.InvalidAddressException;
 import com.example.noticeboardservice.exception.member.MemberDuplicateException;
 import com.example.noticeboardservice.exception.member.MemberNotFoundException;
 import com.example.noticeboardservice.exception.member.PasswordMismatchException;
@@ -17,7 +18,9 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -59,13 +62,39 @@ public class MemberServiceImpl implements MemberService {
             throw new MemberDuplicateException();
         }
 
-        int memberResult = memberMapper.insertMember(memberRequestDto);
-
         AddressRequestDto address = memberRequestDto.getAddress();
+        boolean hasAddress = hasAddress(address);
+        if (hasAddress) {
+            validateAddressCoordinates(address);
+        }
+
+        int memberResult = memberMapper.insertMember(memberRequestDto);
+        if (memberResult <= 0 || !hasAddress) {
+            return memberResult;
+        }
+
         address.saveMemberId(memberRequestDto.getId());
         int addressResult = addressServiceImpl.insertAddress(address);
 
         return (memberResult > 0 && addressResult > 0) ? 1 : 0;
+    }
+
+    private boolean hasAddress(AddressRequestDto address) {
+        return address != null && (StringUtils.hasText(address.getAddressName())
+                || StringUtils.hasText(address.getRoadAddressName())
+                || address.getLatitude() != null || address.getLongitude() != null);
+    }
+
+    private void validateAddressCoordinates(AddressRequestDto address) {
+        BigDecimal latitude = address.getLatitude();
+        BigDecimal longitude = address.getLongitude();
+        if (latitude == null || longitude == null
+                || latitude.compareTo(BigDecimal.valueOf(-90)) < 0
+                || latitude.compareTo(BigDecimal.valueOf(90)) > 0
+                || longitude.compareTo(BigDecimal.valueOf(-180)) < 0
+                || longitude.compareTo(BigDecimal.valueOf(180)) > 0) {
+            throw new InvalidAddressException();
+        }
     }
     @Override
     public int updateMember(MemberRequestDto memberRequestDto, MultipartFile memberImg) {
