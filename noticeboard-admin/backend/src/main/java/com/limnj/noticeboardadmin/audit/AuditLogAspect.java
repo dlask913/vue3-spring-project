@@ -5,55 +5,35 @@ import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Aspect
 @Component
 @Slf4j @RequiredArgsConstructor
 public class AuditLogAspect {
 
-    private final AuditLogEventListener auditLogEventListener;
+    private final ApplicationEventPublisher eventPublisher;
 
-    @Around("@annotation(auditLog)") // 메서드 전후 실행
+    @Around("@annotation(auditLog)")
     public Object logExecution(ProceedingJoinPoint joinPoint, AuditLog auditLog) throws Throwable {
         String eventType = auditLog.eventType().toString();
         String actionType = auditLog.actionType().toString();
 
         long start = System.currentTimeMillis();
         try {
-            // 원래 메서드 실행
             Object result = joinPoint.proceed();
 
-            // 이벤트 발행
-            AuditLogEvent event = AuditLogEvent.builder()
-                    .eventType(eventType)
-                    .actionType(actionType)
-                    .userId(0L)
-                    .username(getUsername())
-                    .ipAddress("0.0.0.0")
-                    .isSuccess(true)
-                    .build();
-
-            auditLogEventListener.handleAuditLogEvent(event);
-
+            publish(createAuditLogEvent(eventType, actionType, true, null));
             log.debug("SUCCESS - Action: [{}], eventType: [{}]", actionType, eventType);
             return result;
         } catch (Exception e) {
-            AuditLogEvent event = AuditLogEvent.builder()
-                    .eventType(eventType)
-                    .actionType(actionType)
-                    .userId(0L)
-                    .username(getUsername())
-                    .ipAddress("0.0.0.0")
-                    .isSuccess(false)
-                    .message(e.getMessage())
-                    .build();
-
-            auditLogEventListener.handleAuditLogEvent(event);
-
+            publish(createAuditLogEvent(eventType, actionType, false, e.getMessage()));
             log.error("FAIL - Action: [{}], eventType: [{}], Reason: [{}]", actionType, eventType, e.getMessage());
             throw e;
         } finally {
@@ -62,8 +42,28 @@ public class AuditLogAspect {
         }
     }
 
+    private void publish(AuditLogEvent event) {
+        try {
+            eventPublisher.publishEvent(event);
+        } catch (Exception e) {
+            log.error("감사 로그 발행 실패", e);
+        }
+    }
+
+    private static AuditLogEvent createAuditLogEvent(String eventType, String actionType, boolean isSuccess, String message) {
+        return AuditLogEvent.builder()
+                .eventType(eventType)
+                .actionType(actionType)
+                .userId(0L)
+                .username(getUsername())
+                .ipAddress(getIpAddress())
+                .isSuccess(isSuccess)
+                .message(message)
+                .build();
+    }
+
     private static String getUsername() {
-        String username = "anonymous"; // 기본값
+        String username = "anonymous";
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication != null && authentication.isAuthenticated()) {
@@ -76,5 +76,12 @@ public class AuditLogAspect {
             }
         }
         return username;
+    }
+
+    private static String getIpAddress() {
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+            return attributes.getRequest().getRemoteAddr();
+        }
+        return null; // 웹 요청이 아닌 경우
     }
 }

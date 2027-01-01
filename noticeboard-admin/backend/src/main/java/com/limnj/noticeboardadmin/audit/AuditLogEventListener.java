@@ -13,9 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuditLogEventListener {
     private final AuditLogMapper auditLogMapper;
 
-    @Async // 비즈니스 로직과 별개의 쓰레드에서 동작
+    @Async("auditLogExecutor")
     @EventListener
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void handleAuditLogEvent(AuditLogEvent auditLogEvent) {
         try {
             auditLogMapper.insertAuditLog(auditLogEvent);
