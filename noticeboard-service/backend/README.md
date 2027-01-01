@@ -1,93 +1,161 @@
-# backend
+## noticeboard-service backend
 
-### 개발 환경
+경매와 게시판 서비스의 Spring Boot API 서버
 
-- Build Tool: Gradle
-- Framework: Spring Boot 3.2.5
-- Programming Language: Java / Kotlin, JDK 17
-- SQL Mapper: MyBatis
-- DBMS: PostgreSQL 15
+### 기술 스택
 
-### PostgreSQL 초기화
+- Java 17, Spring Boot 3.2.5, Gradle
+- MyBatis, PostgreSQL 17
+- Spring Security, JWT
 
-새 데이터베이스를 사용하는 구성이며 기존 MySQL 데이터는 이관하지 않습니다.
-테이블, 인덱스, 외래 키, 수정 시각 트리거의 기준 스크립트는
-[`../init-postgresql.sql`](../init-postgresql.sql)입니다.
-[`../init.sql`](../init.sql)은 이전 MySQL 스크립트이므로 PostgreSQL에서 실행하지 않습니다.
+### 실행
 
-저장소 루트에서 PostgreSQL만 실행합니다.
+환경 변수는 `noticeboard-service/.env.local`에서 읽습니다. 처음이라면 저장소 루트에서 [예시 파일](../.env.local.example)을 복사한 뒤 값을 채웁니다.
 
 ```powershell
-docker compose -f noticeboard-service/docker-compose.yml up -d postgres
-docker compose -f noticeboard-service/docker-compose.yml ps postgres
-docker compose -f noticeboard-service/docker-compose.yml logs postgres
+Copy-Item noticeboard-service/.env.local.example noticeboard-service/.env.local
 ```
 
-기본 접속 정보는 아래와 같습니다. `POSTGRES_DB`, `POSTGRES_USER`,
-`POSTGRES_PASSWORD` 환경 변수로 DB와 애플리케이션의 값을 함께 변경할 수 있습니다.
-애플리케이션의 접속 호스트와 포트는 `POSTGRES_HOST`, `POSTGRES_PORT`로 변경합니다.
-`POSTGRES_PORT`는 Compose의 호스트 노출 포트에도 적용됩니다.
-Compose 내부 백엔드는 항상 `postgres:5432`에 접속합니다.
+1. 저장소 루트에서 DB 실행
 
-| 항목 | 기본값 |
+   ```powershell
+   docker compose --env-file noticeboard-service/.env.local -f noticeboard-service/docker-compose.yml up -d postgres
+   ```
+
+2. 백엔드 실행 (`http://localhost:8080`)
+
+   ```powershell
+   cd noticeboard-service/backend
+   .\gradlew.bat bootRun
+   ```
+
+DB 스키마는 [init-postgresql.sql](../../database/init-postgresql.sql)이며, DB를 처음 만들 때만 자동으로 적용됩니다.
+
+### 환경 변수
+
+| 변수 | 용도 |
 | --- | --- |
-| DB 이름 | `noticeboard` |
-| 사용자 | `myuser` |
-| 비밀번호 | `mypass` (로컬 개발용) |
-| IDE / 로컬 실행 주소 | `localhost:5432` |
-| Compose 내부 주소 | `postgres:5432` |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD` | DB 계정 |
+| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB` | DB 접속 정보 (기본값 `localhost`, `5432`, `noticeboard`) |
+| `JWT_SECRET` | JWT 서명 키 |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | 메일 발송 계정 |
+| `KAKAO_API_KEY` | 카카오 주소 검색 |
+| `SLACK_WEBHOOK_URL` | Slack 알림 |
+| `RECAPTCHA_SECRET_KEY` | reCAPTCHA 검증 |
 
-Compose는 `init-postgresql.sql`을 초기화 디렉터리에 연결합니다.
-공식 PostgreSQL 이미지의 초기화 스크립트는 **데이터 볼륨이 비어 있을 때만** 실행됩니다.
-컨테이너 재시작으로 기존 스키마가 갱신되지는 않습니다.
-기존 볼륨의 DB 이름이나 계정도 환경 변수 변경만으로 바뀌지 않습니다.
-([PostgreSQL Docker 이미지 설명](https://hub.docker.com/_/postgres))
+### 구조
 
-Docker 외부에 PostgreSQL을 직접 설치했다면, 빈 `noticeboard` 데이터베이스와
-접속 계정을 먼저 만든 뒤 저장소 루트에서 실행합니다. 비밀번호는 프롬프트에 입력합니다.
-
-```powershell
-psql -h localhost -p 5432 -U myuser -d noticeboard -W -v ON_ERROR_STOP=1 -f noticeboard-service/init-postgresql.sql
+```text
+src/main/java/com/example/noticeboardservice/
+  batch/       예약 작업
+  config/      보안, 웹소켓 등 설정과 필터
+  controller/  API
+  dto/         요청, 응답 객체
+  exception/   예외와 공통 오류 처리
+  mapper/      MyBatis 매퍼 인터페이스
+  service/     비즈니스 로직
+  utils/       JWT 등 공통 기능
+src/main/resources/mapper/  SQL
 ```
-
-이 스크립트는 신규 DB용입니다. 이미 테이블이 있는 DB에는 재실행하지 않습니다.
-DB 생성과 테이블 초기화는 별개이며, `psql` 실행에는 대상 DB의 테이블 생성 권한이 필요합니다.
-
-### 로컬 백엔드 실행
-
-`local` 프로필은 `localhost`의 PostgreSQL에 접속하고,
-`dev` 프로필은 Compose의 `postgres` 호스트에 접속합니다.
-IDE에서도 JDK 17과 `local` 프로필을 사용합니다.
-
-```powershell
-Set-Location noticeboard-service/backend
-.\gradlew.bat bootRun --args="--spring.profiles.active=local"
-```
-
-Compose로 백엔드까지 실행할 때는 `dev` 프로필에서 요구하는 메일, JWT, Kakao,
-Slack 환경 변수도 설정해야 합니다. DB 초기화 스크립트는 계정이나 게시글 등
-애플리케이션 데이터를 생성하지 않습니다.
 
 ### 테스트
-
-Docker Desktop 또는 Docker 데몬이 실행 중인 상태에서 백엔드 디렉터리에서 실행합니다.
 
 ```powershell
 .\gradlew.bat test
 ```
 
-DB 테스트는 Testcontainers로 별도의 PostgreSQL 15 컨테이너를 만들고
-`init-postgresql.sql`로 초기화합니다. 로컬 `noticeboard` DB는 사용하지 않으며,
-`testboard` DB를 수동으로 만들 필요가 없습니다. 최초 실행 시 PostgreSQL 이미지
-다운로드가 필요할 수 있습니다.
+- DB 테스트는 Testcontainers를 사용하므로 Docker가 필요합니다.
+- `ProductBidServiceTest`는 `.env.local`에 설정한 PostgreSQL에 접속합니다.
 
-### 스키마 동작
+### 프로필
 
-- 자동 증가 기본 키는 PostgreSQL `BIGSERIAL`을 사용합니다.
-- 게시글 본문은 `TEXT`, 날짜와 시각은 `DATE` / `TIMESTAMP`를 사용합니다.
-- `contents`, `comments`, `replies`, `products`의 `update_date`와
-  `page_metadata`, `fcm_tokens`의 `updated_at`은 행이 변경되면 트리거로 갱신됩니다.
-  쿼리에서 수정 시각을 다른 값으로 직접 지정한 경우에는 그 값을 유지합니다.
-  ([PostgreSQL 트리거 문서](https://www.postgresql.org/docs/15/plpgsql-trigger.html))
-- `fcm_tokens.user_id`는 NULL을 허용하며 외래 키를 두지 않습니다.
-  `token`의 유일성 제약은 유지합니다.
+| 프로필 | 용도 |
+| --- | --- |
+| `local` (기본) | 로컬 실행 |
+| `dev` | Docker Compose 실행 |
+
+### API 명세
+
+요청, 응답 형식은 서버 실행 후 Swagger(`http://localhost:8080/swagger-ui.html`)에서 확인합니다.
+
+<details>
+<summary><b>회원</b></summary>
+
+| 메서드 | 경로 | 기능 |
+| --- | --- | --- |
+| POST | `/member` | 회원 가입 |
+| POST | `/login` | 로그인 |
+| GET | `/member/{memberId}` | 회원 정보 조회 |
+| PATCH | `/member/{memberId}` | 회원 정보 수정 |
+| DELETE | `/member/{memberId}` | 회원 탈퇴 |
+| GET | `/map` | 주소 검색 |
+
+</details>
+
+<details>
+<summary><b>상품 · 입찰</b></summary>
+
+| 메서드 | 경로 | 기능 |
+| --- | --- | --- |
+| GET | `/products` | 상품 목록 조회, 검색 |
+| GET | `/products/{category}` | 카테고리별 상품 조회 |
+| GET | `/products/member/{memberId}` | 회원이 등록한 상품 조회 |
+| GET | `/product/{productId}` | 상품 상세 조회 |
+| POST | `/product` | 상품 등록 |
+| PUT | `/product/{productId}` | 상품 수정 |
+| DELETE | `/productId/{productId}` | 상품 삭제 |
+| POST | `/bid` | 입찰 |
+| GET | `/categories` | 카테고리 목록 조회 |
+
+</details>
+
+<details>
+<summary><b>게시판</b></summary>
+
+| 메서드 | 경로 | 기능 |
+| --- | --- | --- |
+| GET | `/notices` | 게시글 검색, 페이지 조회 |
+| GET | `/notices/all` | 게시글 전체 조회 |
+| GET | `/notice/{noticeId}` | 게시글 상세 조회 |
+| POST | `/notice` | 게시글 작성 |
+| PUT | `/notice/{noticeId}` | 게시글 수정 |
+| DELETE | `/notice/{noticeId}` | 게시글 삭제 |
+| GET | `/member/notices` | 내 게시글 조회 |
+
+</details>
+
+<details>
+<summary><b>댓글 · 답글 · 하트</b></summary>
+
+| 메서드 | 경로 | 기능 |
+| --- | --- | --- |
+| GET | `/comment/{noticeId}` | 게시글의 댓글 조회 |
+| POST | `/comment` | 댓글 작성 |
+| PUT | `/comment/{commentId}` | 댓글 수정 |
+| DELETE | `/comment/{commentId}` | 댓글 삭제 |
+| GET | `/member/comments` | 내 댓글 조회 |
+| GET | `/replies/{commentId}` | 댓글의 답글 조회 |
+| POST | `/reply` | 답글 작성 |
+| PUT | `/reply/{replyId}` | 답글 수정 |
+| DELETE | `/reply/{replyId}` | 답글 삭제 |
+| GET | `/heart` | 하트 조회 |
+| POST | `/heart` | 하트 누르기 |
+| DELETE | `/heart/{heartId}` | 하트 취소 |
+
+</details>
+
+<details>
+<summary><b>메시지</b></summary>
+
+| 메서드 | 경로 | 기능 |
+| --- | --- | --- |
+| GET | `/rooms/{memberId}` | 채팅방 목록 조회 |
+| GET | `/room/{roomId}/messages` | 채팅방 메시지 조회 |
+| POST | `/message` | 메시지 전송 |
+| GET | `/message/{messageId}` | 메시지 상세 조회 |
+| DELETE | `/message/{messageId}` | 메시지 삭제 |
+| PATCH | `/message/{memberId}/{otherId}/read` | 메시지 읽음 처리 |
+| GET | `/member/{memberId}/messages/received` | 받은 메시지 조회 |
+| GET | `/member/{memberId}/messages/sent` | 보낸 메시지 조회 |
+
+</details>
