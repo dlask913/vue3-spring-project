@@ -1,7 +1,6 @@
 package com.limnj.noticeboardadmin.inventory;
 
 import com.limnj.noticeboardadmin.util.PdfService;
-import jakarta.websocket.server.PathParam;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;

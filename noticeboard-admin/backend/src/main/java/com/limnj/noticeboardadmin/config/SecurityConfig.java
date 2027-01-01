@@ -1,10 +1,10 @@
 package com.limnj.noticeboardadmin.config;
 
-import com.limnj.noticeboardadmin.config.handler.CustomAccessDeniedHandler;
 import com.limnj.noticeboardadmin.config.filter.JwtExceptionFilter;
 import com.limnj.noticeboardadmin.config.filter.JwtTokenFilter;
-import jakarta.servlet.http.HttpServletResponse;
+import com.limnj.noticeboardadmin.config.handler.CustomAccessDeniedHandler;
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +22,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+
 import static org.springframework.http.HttpMethod.*;
 
 @Configuration

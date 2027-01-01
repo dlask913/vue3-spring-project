@@ -33,13 +33,13 @@ public class MemberServiceImpl implements MemberService{
     @Override
     @AuditLog(eventType = AuditLog.EventType.REGISTER_MEMBER, actionType = AuditLog.ActionType.CREATE)
     public int saveAdminMember(AdminMemberRequestDto requestDto) {
-        // password 단방향 암호화 적용
         String encodedPassword = passwordEncoder.encode(requestDto.getPassword());
         requestDto.saveEncodedPassword(encodedPassword);
 
         if (memberMapper.findMemberByUsername(requestDto.getUsername()).isPresent()) {
             throw new BizException(ErrorCode.MEMBER_DUPLICATE);
         }
+
         return memberMapper.saveAdminMember(requestDto);
     }
 

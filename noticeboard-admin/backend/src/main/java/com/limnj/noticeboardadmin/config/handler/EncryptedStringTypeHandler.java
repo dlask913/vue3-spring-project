@@ -1,7 +1,9 @@
 package com.limnj.noticeboardadmin.config.handler;
+
 import com.limnj.noticeboardadmin.util.AES256Util;
 import org.apache.ibatis.type.BaseTypeHandler;
 import org.apache.ibatis.type.JdbcType;
+
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
