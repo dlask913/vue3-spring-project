@@ -152,6 +152,19 @@ class MfaAuthenticationTest {
         verifyNoInteractions(members, qrVerification, jwt, refreshTokens);
     }
 
+    @Test
+    @DisplayName("기기 토큰이 없으면 로그인은 완료하되 NULL 문자열을 기기 토큰으로 저장하지 않는다")
+    void skipsAbsentDeviceToken() throws Exception {
+        stubMember();
+        stubVerification("/qr-verify", true);
+        when(jwt.generateToken("owner")).thenReturn("access");
+        when(refreshTokens.generateRefreshToken("owner")).thenReturn("refresh");
+        mvc.perform(post("/qr-verify").contentType(MediaType.APPLICATION_JSON)
+                        .content(request(mfaTokens.issueToken(10L), "123456", null)))
+                .andExpect(status().isOk());
+        verifyNoInteractions(notifications);
+    }
+
     private void stubMember() {
         AdminMemberResponseDto member = new AdminMemberResponseDto();
         ReflectionTestUtils.setField(member, "id", 10L);

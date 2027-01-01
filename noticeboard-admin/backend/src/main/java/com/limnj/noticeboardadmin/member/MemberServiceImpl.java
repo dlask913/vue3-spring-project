@@ -75,11 +75,13 @@ public class MemberServiceImpl implements MemberService{
         loginPolicyService.validateAccountStatus(findMember.getLockUntil());
 
         // FCM 토큰 저장
-        FcmTokenRequestDto fcmTokenRequestDto = FcmTokenRequestDto.builder()
-                .userId(findMember.getId())
-                .token(fcmToken == null ? "NULL" : fcmToken)
-                .build();
-        fcmNotificationService.updateFcmTokenForUser(fcmTokenRequestDto);
+        if (fcmToken != null && !fcmToken.isBlank()) {
+            FcmTokenRequestDto fcmTokenRequestDto = FcmTokenRequestDto.builder()
+                    .userId(findMember.getId())
+                    .token(fcmToken)
+                    .build();
+            fcmNotificationService.updateFcmTokenForUser(fcmTokenRequestDto);
+        }
 
         memberMapper.resetFailCount(findMember.getId());
 
