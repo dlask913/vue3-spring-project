@@ -40,7 +40,6 @@ class EmailVerificationServiceTest {
     @Test
     @DisplayName("ConcurrentHashMap 을 통해 이메일 인증 코드를 저장 및 검증한다.")
     void verifyCodeByConcurrentHashMapTest() throws Exception {
-        // given
         String email = "user@example.com";
         saveMember(email);
         emailVerificationService.sendVerificationCode(email);
@@ -49,17 +48,14 @@ class EmailVerificationServiceTest {
         Map<String, String> codeStore = getPrivateField(emailVerificationService, "codeStore");
         String storedCode = codeStore.get(email);
 
-        // when
         boolean result = emailVerificationService.verifyCode(email, storedCode);
 
-        // then
         assertThat(result).isTrue();
     }
 
     @Test
     @DisplayName("Caffeine Cache 를 통해 이메일 인증 코드를 저장 및 검증한다.")
     void verifyCodeByCaffeineCacheTest() throws Exception {
-        // given
         String email = "user@example.com";
         saveMember(email);
         emailVerificationService.sendVerificationCode(email);
@@ -67,10 +63,8 @@ class EmailVerificationServiceTest {
         Map<String, String> cacheMap = getPrivateCacheMap(emailVerificationService);
         String storedCode = cacheMap.get(email);
 
-        // when
         boolean result = emailVerificationService.verifyCode(email, storedCode);
 
-        // then
         assertThat(result).isTrue();
         assertThat(cacheMap).doesNotContainKey(email);
     }
@@ -78,7 +72,6 @@ class EmailVerificationServiceTest {
     @Test
     @DisplayName("Redis 를 통해 이메일 인증 코드를 저장 및 검증한다.")
     void verifyCodeByRedisTest() throws Exception {
-        // given
         String email = "user@example.com";
         saveMember(email);
         emailVerificationService.sendVerificationCode(email);
@@ -86,10 +79,8 @@ class EmailVerificationServiceTest {
         String storedCode = redisTemplate.opsForValue().get(key);
 //        log.info("key: {}, code: {}",key, storedCode);
 
-        // when
         boolean result = emailVerificationService.verifyCode(email, storedCode);
 
-        // then
         assertThat(result).isTrue();
         assertThat(redisTemplate.opsForValue().get(key)).isNull();
     }

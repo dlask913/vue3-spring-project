@@ -14,7 +14,6 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -39,7 +38,6 @@ class NoticeControllerTest {
     @Test
     @DisplayName("PDF 파일과 함께 게시글을 저장한다")
     void saveNotice_withFile_200OkAndSuccessMessage() throws Exception {
-        // given
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("title")
                 .content("content")
@@ -58,7 +56,6 @@ class NoticeControllerTest {
 
         Mockito.when(noticeServiceImpl.saveNotice(any(NoticeRequestDto.class), any(MockMultipartFile.class))).thenReturn(1);
 
-        // when & then
         mockMvc.perform(multipart("/notice")
                         .file(noticeFile)
                         .file(noticeRequestDto)
@@ -73,7 +70,6 @@ class NoticeControllerTest {
     @Test
     @DisplayName("파일없이 게시글을 저장한다")
     void saveNotice_withoutFile_200OkAndSuccessMessage() throws Exception {
-        // given
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("title")
                 .content("content")
@@ -86,7 +82,6 @@ class NoticeControllerTest {
 
         Mockito.when(noticeServiceImpl.saveNotice(any(NoticeRequestDto.class), any())).thenReturn(1);
 
-        // when & then
         mockMvc.perform(multipart("/notice")
                         .file(noticeRequestDto)
                         .contentType(MediaType.MULTIPART_FORM_DATA))
@@ -100,7 +95,6 @@ class NoticeControllerTest {
     @Test
     @DisplayName("게시글 저장에 실패한다")
     void saveNotice_400OkAndFailMessage() throws Exception {
-        // given
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("title")
                 .content("content")
@@ -113,7 +107,6 @@ class NoticeControllerTest {
 
         Mockito.when(noticeServiceImpl.saveNotice(any(NoticeRequestDto.class), any())).thenReturn(0);
 
-        // when & then
         mockMvc.perform(multipart("/notice")
                         .file(noticeRequestDto)
                         .contentType(MediaType.MULTIPART_FORM_DATA))
@@ -124,11 +117,9 @@ class NoticeControllerTest {
     @Test
     @DisplayName("게시글을 삭제한다.")
     void deleteNotice_204NoContent() throws Exception {
-        // given
         Long noticeId = 1L;
         Mockito.when(noticeServiceImpl.deleteNotice(any(Long.class))).thenReturn(1);
 
-        // when & then
         mockMvc.perform(delete("/notice/{noticeId}", noticeId))
                 .andExpect(status().isNoContent());
 

@@ -50,7 +50,6 @@ class ProductControllerTest {
     @Test
     @DisplayName("상품을 등록한다")
     void createProductTest() throws Exception {
-        // given
         ProductRequestDto requestDto = ProductRequestDto.builder()
                 .id(1L)
                 .title("상품 제목")
@@ -64,7 +63,6 @@ class ProductControllerTest {
 
         Mockito.when(productServiceImpl.insertProduct(any(ProductRequestDto.class), any())).thenReturn(1L);
 
-        // when // then
         mockMvc.perform(multipart("/product")
                         .file(productDtoFile)
                         .contentType(MediaType.MULTIPART_FORM_DATA))
@@ -77,12 +75,10 @@ class ProductControllerTest {
     @Test
     @DisplayName("상품 상세 정보를 조회한다")
     void findProductByIdTest() throws Exception {
-        // given
         ProductDetailsResponseDto responseDto =
                 new ProductDetailsResponseDto(1L, "상품 제목", "상품 내용","FURNITURE",10000, 9500,"productImg",1L,2L,"2024-12-21", "2025-03-25");
         Mockito.when(productServiceImpl.findProduct(anyLong())).thenReturn(responseDto);
 
-        // when // then
         mockMvc.perform(get("/product/{productId}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(responseDto.id()))
@@ -103,7 +99,6 @@ class ProductControllerTest {
     @Test
     @DisplayName("상품 정보를 수정한다")
     void updateProductTest() throws Exception {
-        // given
         ProductRequestDto updateDto = ProductRequestDto.builder()
                 .id(1L)
                 .title("수정된 제목")
@@ -115,7 +110,6 @@ class ProductControllerTest {
 
         Mockito.when(productServiceImpl.updateProduct(any(ProductRequestDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(put("/product/{productId}", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
@@ -128,10 +122,8 @@ class ProductControllerTest {
     @Test
     @DisplayName("상품을 삭제한다")
     void deleteProductTest() throws Exception {
-        // given
         Mockito.when(productServiceImpl.deleteProduct(1L)).thenReturn(1);
 
-        // when // then
         mockMvc.perform(delete("/productId/{productId}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(content().string("삭제 완료되었습니다."));
@@ -142,7 +134,6 @@ class ProductControllerTest {
     @Test
     @DisplayName("회원이 등록한 상품 게시물들을 모두 조회한다")
     void findProductsByMemberIdTest() throws Exception {
-        // given
         Long memberId = 1L;
         List<ProductResponseDto> products = List.of(
                 new ProductResponseDto(1L, "제목1", "내용1", "FURNITURE", 10000, "productImg1", memberId, "2025-03-19"),
@@ -150,7 +141,6 @@ class ProductControllerTest {
         );
         Mockito.when(productServiceImpl.findProductsByMemberId(memberId)).thenReturn(products);
 
-        // when // then
         mockMvc.perform(get("/products/member/{memberId}", memberId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(products.get(0).id()))

@@ -45,7 +45,6 @@ class ReplyControllerTest {
     @Test
     @DisplayName("대댓글을 저장한다")
     void saveReplyTest() throws Exception {
-        // given
         ReplyRequestDto requestDto = ReplyRequestDto.builder()
                 .content("content")
                 .memberId(1L)
@@ -54,7 +53,6 @@ class ReplyControllerTest {
 
         Mockito.when(replyServiceImpl.insertReply(any(ReplyRequestDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(post("/reply")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -67,7 +65,6 @@ class ReplyControllerTest {
     @Test
     @DisplayName("특정 댓글의 대댓글을 조회한다")
     void findRepliesByCommentIdTest() throws Exception {
-        // given
         Long commentId = 1L;
         List<ReplyResponseDto> responseDtos = List.of(
                 new ReplyResponseDto(1L, "content", "limnj", 1L, commentId, "2024-12-20", "2024-12-20", "imgUrl")
@@ -75,7 +72,6 @@ class ReplyControllerTest {
 
         Mockito.when(replyServiceImpl.findRepliesByCommentId(commentId)).thenReturn(responseDtos);
 
-        // when // then
         mockMvc.perform(get("/replies/{commentId}", commentId)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -88,7 +84,6 @@ class ReplyControllerTest {
     @Test
     @DisplayName("대댓글을 수정한다")
     void updateReplyTest() throws Exception {
-        // given
         ReplyRequestDto requestDto = ReplyRequestDto.builder()
                 .id(1L)
                 .content("content")
@@ -98,7 +93,6 @@ class ReplyControllerTest {
 
         Mockito.when(replyServiceImpl.updateReply(any(ReplyRequestDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(put("/reply/{replyId}", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -111,12 +105,10 @@ class ReplyControllerTest {
     @Test
     @DisplayName("대댓글을 삭제한다")
     void deleteReplyTest() throws Exception {
-        // given
         Long replyId = 1L;
 
         Mockito.when(replyServiceImpl.deleteReply(replyId)).thenReturn(1);
 
-        // when // then
         mockMvc.perform(delete("/reply/{replyId}", replyId)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())

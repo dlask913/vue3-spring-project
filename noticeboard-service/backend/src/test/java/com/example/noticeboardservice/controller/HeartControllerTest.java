@@ -42,7 +42,6 @@ class HeartControllerTest {
     @Test
     @DisplayName("하트 상태를 조회한다")
     void getHeartStatusTest() throws Exception {
-        // given
         Long memberId = 1L;
         Long commentId = 1L;
         HeartDto responseDto = HeartDto.builder()
@@ -52,7 +51,6 @@ class HeartControllerTest {
 
         Mockito.when(heartServiceImpl.findHeart(memberId, commentId)).thenReturn(responseDto);
 
-        // when // then
         mockMvc.perform(get("/heart")
                         .param("memberId", String.valueOf(memberId))
                         .param("commentId", String.valueOf(commentId)))
@@ -66,7 +64,6 @@ class HeartControllerTest {
     @Test
     @DisplayName("하트를 저장한다")
     void saveHeartSuccessTest() throws Exception {
-        // given
         HeartDto requestDto = HeartDto.builder()
                 .memberId(1L)
                 .commentId(1L)
@@ -74,7 +71,6 @@ class HeartControllerTest {
 
         Mockito.when(heartServiceImpl.saveHeart(any(HeartDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(post("/heart")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -86,7 +82,6 @@ class HeartControllerTest {
     @Test
     @DisplayName("하트를 저장하지 못한다")
     void saveHeartFailTest() throws Exception {
-        // given
         HeartDto requestDto = HeartDto.builder()
                 .memberId(1L)
                 .commentId(1L)
@@ -94,7 +89,6 @@ class HeartControllerTest {
 
         Mockito.when(heartServiceImpl.saveHeart(any(HeartDto.class))).thenReturn(0);
 
-        // when // then
         mockMvc.perform(post("/heart")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -107,12 +101,10 @@ class HeartControllerTest {
     @Test
     @DisplayName("하트를 취소한다")
     void deleteHeartSuccessTest() throws Exception {
-        // given
         Long heartId = 1L;
 
         Mockito.when(heartServiceImpl.deleteHeart(heartId)).thenReturn(1);
 
-        // when // then
         mockMvc.perform(delete("/heart/{heartId}", heartId))
                 .andExpect(status().isOk());
 
@@ -122,11 +114,9 @@ class HeartControllerTest {
     @Test
     @DisplayName("하트를 취소하지 못한다")
     void deleteHeartFailTest() throws Exception {
-        // given
         Long heartId = 1L;
         Mockito.when(heartServiceImpl.deleteHeart(heartId)).thenReturn(0);
 
-        // when // then
         mockMvc.perform(delete("/heart/{heartId}", heartId))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string("하트 취소에 실패하였습니다."));

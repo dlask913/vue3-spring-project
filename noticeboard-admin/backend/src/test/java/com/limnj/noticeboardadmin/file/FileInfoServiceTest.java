@@ -12,8 +12,6 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 @SpringBootTest
 @Transactional
 @ActiveProfiles("test")
@@ -32,7 +30,6 @@ class FileInfoServiceTest {
     @Test
     @DisplayName("파일을 저장한다")
     void saveFile_success() {
-        // given
         Long noticeId = 1L;
         MockMultipartFile noticePdf = new MockMultipartFile(
                 "공지사항 PDF",
@@ -45,10 +42,8 @@ class FileInfoServiceTest {
                 .typeId(noticeId)
                 .build();
 
-        // when
         fileInfoServiceImpl.saveFile(fileInfoRequestDto, noticePdf, fileLocation);
 
-        // then
         FileInfoResponseDto findFile = fileInfoMapper.findByType(noticeId, FileType.NOTICE);
         Assertions.assertThat(findFile.getFileType()).isEqualTo(FileType.NOTICE.name());
         Assertions.assertThat(findFile.getTypeId()).isEqualTo(noticeId);
@@ -57,7 +52,6 @@ class FileInfoServiceTest {
     @Test
     @DisplayName("파일을 삭제한다")
     void deleteFile_success() {
-        // given
         Long noticeId = 1L;
         MockMultipartFile noticePdf = new MockMultipartFile(
                 "공지사항 PDF",
@@ -73,10 +67,8 @@ class FileInfoServiceTest {
         fileInfoServiceImpl.saveFile(fileInfoRequestDto, noticePdf, fileLocation);
         FileInfoResponseDto findFile = fileInfoMapper.findByType(noticeId, FileType.NOTICE);
 
-        // when
         fileInfoServiceImpl.deleteFile(findFile.getId(), fileLocation, findFile.getFileName());
 
-        // then
         Assertions.assertThat(fileInfoMapper.findByType(noticeId, FileType.NOTICE)).isNull();
     }
 

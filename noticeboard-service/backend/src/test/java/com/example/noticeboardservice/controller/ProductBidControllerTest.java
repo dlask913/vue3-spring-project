@@ -43,7 +43,6 @@ class ProductBidControllerTest {
     @Test
     @DisplayName("입찰 가격을 등록한다.")
     void createProductBidPriceSuccessTest() throws Exception {
-        // given
         ProductBidDto requestDto = ProductBidDto.builder()
                 .bidPrice(10000)
                 .customerId(1L)
@@ -52,7 +51,6 @@ class ProductBidControllerTest {
 
         Mockito.when(productBidServiceImpl.addBidHistory(any(ProductBidDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(post("/bid")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -65,7 +63,6 @@ class ProductBidControllerTest {
     @Test
     @DisplayName("입찰 가격 등록에 실패한다.")
     void createProductBidPriceFailureTest() throws Exception {
-        // given
         ProductBidDto requestDto = ProductBidDto.builder()
                 .bidPrice(10000)
                 .customerId(1L)
@@ -74,7 +71,6 @@ class ProductBidControllerTest {
 
         Mockito.when(productBidServiceImpl.addBidHistory(any(ProductBidDto.class))).thenReturn(0);
 
-        // when // then
         mockMvc.perform(post("/bid")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))

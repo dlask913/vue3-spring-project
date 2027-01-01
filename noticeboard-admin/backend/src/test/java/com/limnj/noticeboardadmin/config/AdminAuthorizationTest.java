@@ -1,8 +1,8 @@
 package com.limnj.noticeboardadmin.config;
 
 import com.limnj.noticeboardadmin.auth.AuthController;
-import com.limnj.noticeboardadmin.auth.MfaTokenService;
 import com.limnj.noticeboardadmin.auth.EmailVerificationService;
+import com.limnj.noticeboardadmin.auth.MfaTokenService;
 import com.limnj.noticeboardadmin.auth.QrVerificationService;
 import com.limnj.noticeboardadmin.config.handler.CustomAccessDeniedHandler;
 import com.limnj.noticeboardadmin.fcm.FcmNotificationController;

@@ -49,7 +49,6 @@ class MessageControllerTest {
     @Test
     @DisplayName("메시지를 전송한다")
     void sendMessageTest() throws Exception {
-        // given
         MessageRequestDto messageRequestDto = MessageRequestDto.builder()
                 .senderId(1L)
                 .receiverId(2L)
@@ -57,7 +56,6 @@ class MessageControllerTest {
                 .build();
         Mockito.when(messageServiceImpl.sendMessage(any(MessageRequestDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(post("/message")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(messageRequestDto)))
@@ -70,10 +68,8 @@ class MessageControllerTest {
     @Test
     @DisplayName("메시지를 삭제한다")
     void deleteMessageTest() throws Exception {
-        // given
         Mockito.when(messageServiceImpl.deleteMessage(anyLong())).thenReturn(1);
 
-        // when // then
         mockMvc.perform(delete("/message/1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("메시지 삭제 완료되었습니다."));
@@ -84,12 +80,10 @@ class MessageControllerTest {
     @Test
     @DisplayName("메시지를 상세 조회한다")
     void findMessageByMessageIdTest() throws Exception {
-        // given
         MessageResponseDto responseDto
                 = new MessageResponseDto(1L, 1L, 2L, "메시지 조회", "2025-02-23 00:00:00", "N", 1L);
         Mockito.when(messageServiceImpl.findMessageByMessageId(responseDto.id())).thenReturn(responseDto);
 
-        // when // then
         mockMvc.perform(get("/message/{messageId}", responseDto.id()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(responseDto.id()))
@@ -104,7 +98,6 @@ class MessageControllerTest {
     @Test
     @DisplayName("사용자가 받은 모든 메시지를 조회한다")
     void findReceivedMessagesByMemberIdTest() throws Exception {
-        // given
         Long memberId = 1L;
         List<MessageResponseDto> messages = List.of(
                 new MessageResponseDto(1L, 2L, memberId, "받은 메시지1", "2025-02-23 00:00:00", "N", 1L),
@@ -112,7 +105,6 @@ class MessageControllerTest {
         );
         Mockito.when(messageServiceImpl.findReceivedMessagesByMemberId(memberId)).thenReturn(messages);
 
-        // when // then
         mockMvc.perform(get("/member/{memberId}/messages/received", memberId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(messages.get(0).id()))
@@ -132,7 +124,6 @@ class MessageControllerTest {
     @Test
     @DisplayName("사용자가 보낸 모든 메시지를 조회한다")
     void findSentMessagesByMemberIdTest() throws Exception {
-        // given
         Long memberId = 1L;
         List<MessageResponseDto> messages = List.of(
                 new MessageResponseDto(1L, memberId, 2L, "보낸 메시지1", "2025-02-23 00:00:00", "N", 1L),
@@ -140,7 +131,6 @@ class MessageControllerTest {
         );
         Mockito.when(messageServiceImpl.findSentMessagesByMemberId(memberId)).thenReturn(messages);
 
-        // when // then
         mockMvc.perform(get("/member/{memberId}/messages/sent", memberId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(messages.get(0).id()))
@@ -167,7 +157,6 @@ class MessageControllerTest {
         );
         Mockito.when(roomServiceImpl.findRoomsByMemberId(memberId)).thenReturn(rooms);
 
-        // when // then
         mockMvc.perform(get("/rooms/{memberId}", memberId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(rooms.get(0).getId()))
@@ -187,10 +176,8 @@ class MessageControllerTest {
     @Test
     @DisplayName("받은 메시지를 읽는다.")
     void updateReadStatusOfMessage() throws Exception {
-        // given
         Mockito.when(messageServiceImpl.updateReadStatus(1L, 2L)).thenReturn(1);
 
-        // when // then
         mockMvc.perform(patch("/message/{memberId}/{otherId}/read", 1L, 2L))
                 .andExpect(status().isOk())
                 .andExpect(content().string("메시지 읽음 처리가 완료되었습니다."));

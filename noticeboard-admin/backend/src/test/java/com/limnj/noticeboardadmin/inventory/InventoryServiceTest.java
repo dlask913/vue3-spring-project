@@ -30,13 +30,10 @@ class InventoryServiceTest {
     @Test
     @DisplayName("엑셀 업로드 시 주문 데이터가 저장된다")
     void uploadInventoryBulk_success() throws Exception {
-        // given
         MockMultipartFile inventoryFile = createExcelFile();
 
-        // when
         inventoryService.uploadInventoryBulk(inventoryFile);
 
-        // then
         List<InventoryResponseDto> result = inventoryMapper.findAllInventories();
 
         assertThat(result).hasSize(2);

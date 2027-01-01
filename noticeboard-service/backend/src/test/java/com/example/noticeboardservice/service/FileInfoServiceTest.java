@@ -34,7 +34,6 @@ class FileInfoServiceTest {
     @Test
     @DisplayName("회원 타입의 이미지를 저장한다.")
     void saveImageTest() {
-        // given
         Long memberId = getMemberId("limnj@test.com");
         MockMultipartFile memberImg = new MockMultipartFile(
                 "회원 이미지",
@@ -47,10 +46,8 @@ class FileInfoServiceTest {
                 .typeId(memberId)
                 .build();
 
-        // when
         fileInfoServiceImpl.saveFile(fileInfoRequestDto, memberImg, memberImgLocation);
 
-        // then
         FileInfoResponseDto findFile = fileInfoMapper.findByType(memberId, FileType.MEMBER);
         Assertions.assertThat(findFile.getFileType()).isEqualTo(fileInfoRequestDto.getFileType().toString());
         Assertions.assertThat(findFile.getTypeId()).isEqualTo(fileInfoRequestDto.getTypeId());
@@ -59,7 +56,6 @@ class FileInfoServiceTest {
     @Test
     @DisplayName("특정 이미지를 삭제한다.")
     void deleteImageTest() {
-        // given
         Long memberId = getMemberId("limnj@test.com");
         MockMultipartFile memberImg = new MockMultipartFile(
                 "회원 이미지",
@@ -75,17 +71,14 @@ class FileInfoServiceTest {
         fileInfoServiceImpl.saveFile(fileInfoRequestDto, memberImg, memberImgLocation); // 비즈니스 로직대로 저장
         FileInfoResponseDto findFile = fileInfoMapper.findByType(memberId, FileType.MEMBER);
 
-        // when
         fileInfoServiceImpl.deleteFile(findFile.getId(), memberImgLocation, findFile.getFileName());
 
-        // then
         Assertions.assertThat(fileInfoMapper.findByType(memberId, FileType.MEMBER)).isNull();
     }
 
     @Test
     @DisplayName("회원 PK 로 이미지를 조회한다.")
     void findByTypeIdTest() {
-        // given
         Long memberId = getMemberId("limnj@test.com");
         MockMultipartFile memberImg = new MockMultipartFile(
                 "회원 이미지",
@@ -100,12 +93,10 @@ class FileInfoServiceTest {
 
         fileInfoServiceImpl.saveFile(fileInfoRequestDto, memberImg, memberImgLocation); // 비즈니스 로직대로 저장
 
-        // when
         FileInfoResponseDto findImage = fileInfoServiceImpl
                 .findByTypeId(memberId, FileType.MEMBER)
                 .orElseThrow();
 
-        // then
         Assertions.assertThat(findImage.getFileType()).isEqualTo(fileInfoRequestDto.getFileType().toString());
         Assertions.assertThat(findImage.getTypeId()).isEqualTo(fileInfoRequestDto.getTypeId());
 

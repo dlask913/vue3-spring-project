@@ -5,9 +5,9 @@ import com.limnj.noticeboardadmin.config.handler.CustomAccessDeniedHandler;
 import com.limnj.noticeboardadmin.exception.BizException;
 import com.limnj.noticeboardadmin.exception.ErrorCode;
 import com.limnj.noticeboardadmin.jwt.JwtTokenUtil;
+import com.limnj.noticeboardadmin.member.AdminMemberResponseDto;
 import com.limnj.noticeboardadmin.member.LoginResponseDto;
 import com.limnj.noticeboardadmin.member.MemberService;
-import com.limnj.noticeboardadmin.member.AdminMemberResponseDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,9 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 

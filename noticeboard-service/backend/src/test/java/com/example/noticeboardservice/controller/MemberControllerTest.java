@@ -46,11 +46,9 @@ public class MemberControllerTest {
     @Test
     @DisplayName("회원 가입을 한다")
     public void registerMemberTest() throws Exception {
-        // given
         MemberRequestDto memberRequestDto = new MemberRequestDto();
         Mockito.when(memberServiceImpl.registerMember(Mockito.any())).thenReturn(1);
 
-        // when // then
         mockMvc.perform(post("/member")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(memberRequestDto)))
@@ -63,12 +61,10 @@ public class MemberControllerTest {
     @Test
     @DisplayName("회원이 로그인을 한다")
     public void loginMemberTest() throws Exception {
-        // given
         LoginRequestDto requestDto = new LoginRequestDto();
         LoginResponseDto responseDto = new LoginResponseDto();
         Mockito.when(memberServiceImpl.login(Mockito.any())).thenReturn(responseDto);
 
-        // when // then
         mockMvc.perform(post("/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -81,12 +77,10 @@ public class MemberControllerTest {
     @Test
     @DisplayName("회원 정보를 단일 조회한다.")
     public void findMemberTest() throws Exception {
-        // given
         Long memberId = 1L;
         MemberResponseDto responseDto = new MemberResponseDto(1L, "limnj", "limnj@test.com", "1234", "memberImg", "address");
         Mockito.when(memberServiceImpl.findMember(memberId)).thenReturn(responseDto);
 
-        // when // then
         mockMvc.perform(get("/member/{memberId}", memberId)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -98,14 +92,12 @@ public class MemberControllerTest {
     @Test
     @DisplayName("회원 정보를 수정한다.")
     public void updateMemberTest() throws Exception {
-        // given
         Long memberId = 1L;
         MemberRequestDto requestDto = new MemberRequestDto();
         MockMultipartFile memberDtoPart = new MockMultipartFile("memberDto", "", "application/json", objectMapper.writeValueAsBytes(requestDto));
         MockMultipartFile memberImgPart = new MockMultipartFile("memberImg", "image.jpg", "image/jpeg", new byte[0]);
         Mockito.when(memberServiceImpl.updateMember(Mockito.any(), Mockito.any())).thenReturn(1);
 
-        // when // then
         mockMvc.perform(multipart("/member/{memberId}", memberId)
                         .file(memberDtoPart)
                         .file(memberImgPart)
@@ -122,11 +114,9 @@ public class MemberControllerTest {
     @Test
     @DisplayName("회원 탈퇴를 한다.")
     public void deleteMemberTest() throws Exception {
-        // given
         Long memberId = 1L;
         Mockito.when(memberServiceImpl.deleteMember(memberId)).thenReturn(1);
 
-        // when // then
         mockMvc.perform(delete("/member/{memberId}", memberId)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())

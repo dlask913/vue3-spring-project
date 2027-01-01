@@ -42,7 +42,6 @@ class ReplyServiceTest {
     @Test
     @DisplayName("댓글에 대한 하위 댓글을 작성한다.")
     void insertReply() {
-        // given
         Long memberId = getMemberId("limnj@test.com");
         ReplyRequestDto requestDto = ReplyRequestDto.builder()
                 .content("댓글의 하위 댓글입니다.")
@@ -50,10 +49,8 @@ class ReplyServiceTest {
                 .commentId(getCommentId("상위 댓글 입니다.", memberId))
                 .build();
 
-        // when
         replyServiceImpl.insertReply(requestDto);
 
-        // then
         ReplyResponseDto responseDto = replyMapper.findReply(requestDto.getId());
         Assertions.assertThat(requestDto.getContent()).isEqualTo(responseDto.content());
         Assertions.assertThat(requestDto.getMemberId()).isEqualTo(responseDto.memberId());
@@ -64,7 +61,6 @@ class ReplyServiceTest {
     @Test
     @DisplayName("하나의 상위 댓글에 달린 하위 댓글들을 모두 조회한다.")
     void findRepliesByCommentId() {
-        // given
         Long memberId = getMemberId("limnj@test.com");
         Long commentId = getCommentId("상위 댓글 입니다.", memberId);
         for (int i = 1; i <= 3; i++) {
@@ -76,10 +72,8 @@ class ReplyServiceTest {
             replyServiceImpl.insertReply(requestDto);
         }
 
-        // when
         List<ReplyResponseDto> replies = replyServiceImpl.findRepliesByCommentId(commentId);
 
-        // then
         List<String> tmp = new ArrayList<>();
         tmp.add("requestDto1");
         tmp.add("requestDto2");
@@ -92,7 +86,6 @@ class ReplyServiceTest {
     @Test
     @DisplayName("댓글에 대한 하위 댓글을 수정한다.")
     void updateReply() {
-        // given
         Long memberId = getMemberId("limnj@test.com");
         Long commentId = getCommentId("상위 댓글 입니다.", memberId);
         ReplyRequestDto requestDto = ReplyRequestDto.builder()
@@ -110,10 +103,8 @@ class ReplyServiceTest {
                 .commentId(commentId)
                 .build();
 
-        // when
         replyServiceImpl.updateReply(updateDto);
 
-        // then
         ReplyResponseDto responseDto = replyMapper.findReply(findReply.id());
         Assertions.assertThat(updateDto.getContent()).isEqualTo(responseDto.content());
     }
@@ -121,7 +112,6 @@ class ReplyServiceTest {
     @Test
     @DisplayName("댓글에 대한 하위 댓글을 삭제한다.")
     void deleteReply() {
-        // given
         Long memberId = getMemberId("limnj@test.com");
         ReplyRequestDto requestDto = ReplyRequestDto.builder()
                 .content("댓글의 하위 댓글입니다.")
@@ -131,17 +121,14 @@ class ReplyServiceTest {
         replyServiceImpl.insertReply(requestDto);
         ReplyResponseDto findReply = replyMapper.findReply(requestDto.getId());
 
-        // when
         replyServiceImpl.deleteReply(findReply.id());
 
-        // then
         assertThat(replyMapper.findAllReplies().size()).isEqualTo(0);
     }
 
     @Test
     @DisplayName("댓글에 달린 대댓글 수를 계산한다.")
     void calculateReplyCount() {
-        // given
         Long memberId = getMemberId("limnj@test.com");
         Long commentId = getCommentId("상위 댓글 입니다.", memberId);
         final long REPLY_NUMBER = 5;
@@ -155,10 +142,8 @@ class ReplyServiceTest {
             replyServiceImpl.insertReply(requestDto);
         }
 
-        // when
         Long replyCount = replyServiceImpl.calculateRepliesByCommentId(commentId);
 
-        // then
         assertThat(replyCount).isEqualTo(REPLY_NUMBER);
     }
 

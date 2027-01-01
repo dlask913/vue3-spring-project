@@ -39,11 +39,13 @@ class AuditLogAsyncTest {
 
         Assertions.assertThatThrownBy(() -> auditedService.save())
                 .isInstanceOf(TransactionSystemException.class);
-        
+
         ArgumentCaptor<AuditLogEvent> captor = ArgumentCaptor.forClass(AuditLogEvent.class);
         verify(auditLogMapper, timeout(5000)).insertAuditLog(captor.capture());
         assertThat(captor.getValue().isSuccess()).isFalse();
     }
+
+
 
     static class AuditedService {
         @Transactional

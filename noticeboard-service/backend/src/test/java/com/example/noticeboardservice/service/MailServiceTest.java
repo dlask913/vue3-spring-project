@@ -23,12 +23,10 @@ public class MailServiceTest {
     @Test
     @DisplayName("메일을 전송하고, 로그를 통해 수신자를 확인할 수 있다.")
     void sendMailTest() {
-        // Given
         String to = "limnj@test.com";
         String subject = "Subject";
         String body = "Body";
 
-        // When
 //        mailService.sendMail(to, subject, body);
     }
 

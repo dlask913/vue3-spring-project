@@ -50,7 +50,6 @@ class NoticeControllerTest {
     @Test
     @DisplayName("게시글을 단일 조회한다")
     void findNoticeTest() throws Exception {
-        // given
         NoticeResponseDto responseDto =
                 new NoticeResponseDto(1L, "title", "content", "2024-12-18", "2024-12-18", 1L, "limnj", "limnj@test.com", 10L);
         Mockito.when(noticeServiceImpl.findNotice(anyLong(), anyString())).thenReturn(responseDto);
@@ -58,7 +57,6 @@ class NoticeControllerTest {
         Authentication mockAuthentication = Mockito.mock(Authentication.class);
         Mockito.when(mockAuthentication.getName()).thenReturn("limnj@test.com");
 
-        // when // then
         mockMvc.perform(get("/notice/1")
                         .principal(mockAuthentication)
                         .accept(MediaType.APPLICATION_JSON))
@@ -73,7 +71,6 @@ class NoticeControllerTest {
     @Test
     @DisplayName("게시글을 저장한다")
     void saveNoticeTest() throws Exception {
-        // given
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("title")
                 .content("content")
@@ -81,7 +78,6 @@ class NoticeControllerTest {
                 .build();
         Mockito.when(noticeServiceImpl.saveNotice(any(NoticeRequestDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(post("/notice")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -94,7 +90,6 @@ class NoticeControllerTest {
     @Test
     @DisplayName("게시글을 수정한다")
     void updateNoticeTest() throws Exception {
-        // given
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("update title")
                 .content("update content")
@@ -102,7 +97,6 @@ class NoticeControllerTest {
                 .build();
         Mockito.when(noticeServiceImpl.updateNotice(anyLong(), any(NoticeRequestDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(put("/notice/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -115,10 +109,8 @@ class NoticeControllerTest {
     @Test
     @DisplayName("게시글을 삭제한다")
     void deleteNoticeTest() throws Exception {
-        // given
         Mockito.when(noticeServiceImpl.deleteNotice(anyLong())).thenReturn(1);
 
-        // when // then
         mockMvc.perform(delete("/notice/1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("게시글 삭제가 완료되었습니다."));
@@ -129,12 +121,10 @@ class NoticeControllerTest {
     @Test
     @DisplayName("모든 게시글을 조회한다")
     void getAllNoticesTest() throws Exception {
-        // given
         List<NoticeResponseDto> responseDto = Collections.singletonList(
                 new NoticeResponseDto(1L, "title", "content", "2024-12-18", "2024-12-18", 1L, "limnj", "limnj@test.com", 10L));
         Mockito.when(noticeServiceImpl.findAllNotices(anyMap())).thenReturn(responseDto);
 
-        // when // then
         mockMvc.perform(get("/notices/all")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -148,7 +138,6 @@ class NoticeControllerTest {
     @Test
     @DisplayName("내가 쓴 게시글을 조회한다")
     void findCommentsByUserTest() throws Exception {
-        // given
         List<NoticeResponseDto> responseDto = Collections.singletonList(
                 new NoticeResponseDto(1L, "title", "content", "2024-12-18", "2024-12-18", 1L, "limnj", "limnj@test.com", 10L));
         Mockito.when(noticeServiceImpl.findNoticesByUser(anyString())).thenReturn(responseDto);
@@ -156,7 +145,6 @@ class NoticeControllerTest {
         Authentication mockAuthentication = Mockito.mock(Authentication.class);
         Mockito.when(mockAuthentication.getName()).thenReturn(responseDto.get(0).email());
 
-        // when // then
         mockMvc.perform(get("/member/notices")
                         .principal(mockAuthentication)
                         .accept(MediaType.APPLICATION_JSON))

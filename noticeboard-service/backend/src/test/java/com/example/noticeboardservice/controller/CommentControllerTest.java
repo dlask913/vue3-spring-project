@@ -50,7 +50,6 @@ class CommentControllerTest {
     @Test
     @DisplayName("댓글을 저장한다")
     void saveCommentTest() throws Exception {
-        // given
         CommentRequestDto requestDto = CommentRequestDto.builder()
                 .content("content")
                 .memberId(1L)
@@ -58,7 +57,6 @@ class CommentControllerTest {
                 .build();
         Mockito.when(commentServiceImpl.insertComment(any(CommentRequestDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(post("/comment")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -71,12 +69,10 @@ class CommentControllerTest {
     @Test
     @DisplayName("특정 게시글의 댓글을 조회한다")
     void findCommentsByNoticeIdTest() throws Exception {
-        // given
         CommentResponseDto responseDto =
                 new CommentResponseDto(1L, "content", "2024-12-19", "limnj", "memberImg", 1L, 1L, 0L);
         Mockito.when(commentServiceImpl.findCommentsByNoticeId(anyLong())).thenReturn(List.of(responseDto));
 
-        // when // then
         mockMvc.perform(get("/comment/1")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -90,11 +86,9 @@ class CommentControllerTest {
     @Test
     @DisplayName("댓글을 수정한다")
     void updateCommentTest() throws Exception {
-        // given
         CommentRequestDto requestDto = new CommentRequestDto(1L, "Updated content", 1L, 1L);
         Mockito.when(commentServiceImpl.updateComment(any(CommentRequestDto.class))).thenReturn(1);
 
-        // when // then
         mockMvc.perform(put("/comment/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(requestDto)))
@@ -107,10 +101,8 @@ class CommentControllerTest {
     @Test
     @DisplayName("댓글을 삭제한다")
     void deleteCommentTest() throws Exception {
-        // given
         Mockito.when(commentServiceImpl.deleteComment(anyLong())).thenReturn(1);
 
-        // when // then
         mockMvc.perform(delete("/comment/1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("삭제 완료되었습니다."));
@@ -121,14 +113,12 @@ class CommentControllerTest {
     @Test
     @DisplayName("내가 쓴 댓글을 조회한다")
     void findCommentsByUserTest() throws Exception {
-        // given
         CommentResponseDto responseDto = new CommentResponseDto(1L, "content", "2024-12-19", "limnj", "memberImg", 1L, 1L, 0L);
         Mockito.when(commentServiceImpl.findCommentsByUser(any(String.class))).thenReturn(List.of(responseDto));
 
         Authentication mockAuthentication = Mockito.mock(Authentication.class);
         Mockito.when(mockAuthentication.getName()).thenReturn(responseDto.username());
 
-        // when // then
         mockMvc.perform(get("/member/comments")
                         .principal(mockAuthentication)
                         .accept(MediaType.APPLICATION_JSON))

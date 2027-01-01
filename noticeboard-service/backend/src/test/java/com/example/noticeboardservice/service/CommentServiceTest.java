@@ -41,15 +41,12 @@ class CommentServiceTest {
     @Test
     @DisplayName("댓글을 생성한다")
     void savedCommentTest() {
-        // given
         MemberResponseDto member = getMember("limnj@test.com");
         Long noticeId = getNoticeId(member.id());
         CommentRequestDto commentDto = createCommentDto(0L,"내용", noticeId, member.id());
 
-        // when
         commentServiceImpl.insertComment(commentDto);
 
-        // then
         CommentResponseDto savedComment = commentMapper.findCommentById(commentDto.getId());
         assertThat(savedComment.content()).isEqualTo(commentDto.getContent());
         assertThat(savedComment.memberId()).isEqualTo(commentDto.getMemberId());
@@ -59,7 +56,6 @@ class CommentServiceTest {
     @Test
     @DisplayName("댓글을 수정한다")
     void updateCommentTest() {
-        // given
         MemberResponseDto member = getMember("limnj@test.com");
         Long noticeId = getNoticeId(member.id());
         CommentRequestDto commentDto = createCommentDto(0L,"내용", noticeId, member.id());
@@ -68,10 +64,8 @@ class CommentServiceTest {
         CommentRequestDto updateRequestDto =
                 createCommentDto(savedComment.id(),"내용22", noticeId, member.id());
 
-        // when
         commentServiceImpl.updateComment(updateRequestDto);
 
-        // then
         CommentResponseDto updateResponseDto = commentMapper.findCommentById(commentDto.getId());
         assertThat(updateResponseDto.content()).isEqualTo(updateRequestDto.getContent());
         assertThat(updateResponseDto.memberId()).isEqualTo(updateRequestDto.getMemberId());
@@ -81,24 +75,20 @@ class CommentServiceTest {
     @Test
     @DisplayName("댓글을 삭제한다.")
     void deleteCommentTest() {
-        // given
         MemberResponseDto member = getMember("limnj@test.com");
         Long noticeId = getNoticeId(member.id());
         CommentRequestDto commentDto = createCommentDto(0L,"내용", noticeId, member.id());
         commentServiceImpl.insertComment(commentDto);
         CommentResponseDto savedComment = commentMapper.findCommentById(commentDto.getId());
 
-        // when
         commentServiceImpl.deleteComment(savedComment.id());
 
-        // then
         assertThat(commentMapper.findAllComments().size()).isEqualTo(0);
     }
 
     @Test
     @DisplayName("특정 게시물에 저장되어있는 댓글들을 모두 조회한다.")
     void getCommentsByNoticeTest() {
-        // given
         MemberResponseDto member = getMember("limnj@test.com");
         Long noticeId = getNoticeId(member.id());
         CommentRequestDto commentDto1 = createCommentDto(0L,"내용1", noticeId, member.id());
@@ -108,10 +98,8 @@ class CommentServiceTest {
         commentServiceImpl.insertComment(commentDto2);
         commentServiceImpl.insertComment(commentDto3);
 
-        // when
         List<CommentResponseDto> comments = commentServiceImpl.findCommentsByNoticeId(noticeId);
 
-        // then
         List<String> tmp = new ArrayList<>();
         tmp.add(commentDto1.getContent());
         tmp.add(commentDto2.getContent());
@@ -123,16 +111,13 @@ class CommentServiceTest {
     @Test
     @DisplayName("특정 게시물에 저장되어있는 댓글 조회 시 작성자의 프로필 이미지도 출력한다.")
     void getCommentsByNoticeWithMemberImgTest() {
-        // given
         MemberResponseDto member = getMember("limnj@test.com");
         Long noticeId = getNoticeId(member.id());
         CommentRequestDto commentDto = createCommentDto(0L,"내용1", noticeId, member.id());
         commentServiceImpl.insertComment(commentDto);
 
-        // when
         List<CommentResponseDto> comments = commentServiceImpl.findCommentsByNoticeId(noticeId);
 
-        // then
         CommentResponseDto findComment = comments.get(0);
         assertThat(findComment.content()).isEqualTo(commentDto.getContent());
         assertThat(findComment.memberId()).isEqualTo(commentDto.getMemberId());
@@ -144,7 +129,6 @@ class CommentServiceTest {
     @Test
     @DisplayName("내가 작성한 댓글들을 모두 조회한다.")
     void getCommentsByUserTest() {
-        // given
         String email = "limnj2@test.com";
         MemberResponseDto member1 = getMember("limnj@test.com");
         MemberResponseDto member2 = getMember(email);
@@ -161,10 +145,8 @@ class CommentServiceTest {
         commentServiceImpl.insertComment(commentDto4);
         commentServiceImpl.insertComment(commentDto5);
 
-        // when
         List<CommentResponseDto> comments = commentServiceImpl.findCommentsByUser(email);
 
-        // then
         List<String> tmp = new ArrayList<>();
         tmp.add(commentDto2.getContent());
         tmp.add(commentDto3.getContent());

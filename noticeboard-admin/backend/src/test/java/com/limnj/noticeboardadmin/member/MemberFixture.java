@@ -1,8 +1,6 @@
 package com.limnj.noticeboardadmin.member;
 
 
-import org.springframework.security.crypto.password.PasswordEncoder;
-
 public class MemberFixture {
     private static final String USERNAME = "limnj";
     private static final String EMAIL = "limnj@test.com";

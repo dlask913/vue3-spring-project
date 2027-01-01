@@ -26,7 +26,6 @@ class CategoryServiceTest {
     @Test
     @DisplayName("이름, 설명, 이미지를 입력하여 카테고리를 생성한다.")
     void insertCategoryWithImageTest() {
-        // given
         CategoryDto requestDto = CategoryDto.builder()
                 .name("FURNITURE")
                 .description("가구")
@@ -38,10 +37,8 @@ class CategoryServiceTest {
                 "categoryImg!".getBytes()
         );
 
-        // when
         categoryServiceImpl.insertCategory(requestDto, categoryImg);
 
-        // then
         CategoryDto findCategory = categoryMapper.findByCategoryId(requestDto.getId());
         assertThat(findCategory.getName()).isEqualTo(requestDto.getName());
         assertThat(findCategory.getDescription()).isEqualTo(requestDto.getDescription());
@@ -50,7 +47,6 @@ class CategoryServiceTest {
     @Test
     @DisplayName("카테고리를 삭제한다.")
     void deleteCategoryTest() {
-        // given
         CategoryDto requestDto = CategoryDto.builder()
                 .name("FURNITURE")
                 .description("가구")
@@ -63,17 +59,14 @@ class CategoryServiceTest {
         );
         categoryServiceImpl.insertCategory(requestDto, categoryImg);
 
-        // when
         categoryServiceImpl.deleteCategory(requestDto.getId());
 
-        // then
         assertThat(categoryMapper.findByCategoryId(requestDto.getId())).isNull();
     }
 
     @Test
     @DisplayName("등록된 카테고리를 모두 조회한다.")
     void findAllCategoriesTest(){
-        // given
         for (int i = 0; i < 5; i++) {
             CategoryDto requestDto = CategoryDto.builder()
                     .name("CATEGORY"+i)
@@ -88,10 +81,8 @@ class CategoryServiceTest {
             categoryServiceImpl.insertCategory(requestDto, categoryImg);
         }
 
-        // when
         List<CategoryDto> categories = categoryServiceImpl.findAllCategories();
 
-        // then
         assertThat(categories).isNotNull();
         assertThat(categories).hasSize(5);
     }

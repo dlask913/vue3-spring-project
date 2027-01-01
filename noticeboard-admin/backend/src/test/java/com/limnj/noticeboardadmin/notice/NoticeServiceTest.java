@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @Transactional
@@ -35,7 +35,6 @@ class NoticeServiceTest {
     @Test
     @DisplayName("공지사항 게시글을 첨부파일 없이 저장한다.")
     void saveNotice_withoutFile_success() {
-        // given
         Long memberId = saveMemberAndGetMemberId();
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("제목입니다.")
@@ -43,10 +42,8 @@ class NoticeServiceTest {
                 .memberId(memberId)
                 .build();
 
-        // when
         noticeService.saveNotice(requestDto, null);
 
-        // then
         NoticeResponseDto findNotice = noticeMapper.findNoticeById(requestDto.getId());
         assertThat(findNotice.getTitle()).isEqualTo(requestDto.getTitle());
         assertThat(findNotice.getContent()).isEqualTo(requestDto.getContent());
@@ -57,7 +54,6 @@ class NoticeServiceTest {
     @Test
     @DisplayName("공지사항 게시글에 PDF 파일을 첨부하여 저장한다.")
     void saveNotice_withFile_success() {
-        // given
         Long memberId = saveMemberAndGetMemberId();
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("제목입니다.")
@@ -71,10 +67,8 @@ class NoticeServiceTest {
                 "<<pdf content>>".getBytes()
         );
 
-        // when
         noticeService.saveNotice(requestDto, noticeFile);
 
-        // then
         NoticeResponseDto findNotice = noticeMapper.findNoticeById(requestDto.getId());
         assertThat(findNotice.getTitle()).isEqualTo(requestDto.getTitle());
         assertThat(findNotice.getContent()).isEqualTo(requestDto.getContent());
@@ -88,7 +82,6 @@ class NoticeServiceTest {
     @Test
     @DisplayName("공지사항 게시글을 수정한다.")
     void updateNotice_withoutFile_success() {
-        // given
         Long memberId = saveMemberAndGetMemberId();
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("제목입니다.")
@@ -104,10 +97,8 @@ class NoticeServiceTest {
                 .memberId(memberId)
                 .build();
 
-        // when
         noticeService.updateNotice(updateDto, null);
 
-        // then
         NoticeResponseDto findNotice = noticeMapper.findNoticeById(requestDto.getId());
         assertThat(findNotice.getTitle()).isEqualTo(updateDto.getTitle());
         assertThat(findNotice.getContent()).isEqualTo(updateDto.getContent());
@@ -118,7 +109,6 @@ class NoticeServiceTest {
     @Test
     @DisplayName("기존 공지사항 게시글에 첨부파일을 추가하여 저장한다.")
     void updateNotice_addFile_success() {
-        // given
         Long memberId = saveMemberAndGetMemberId();
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("제목입니다.")
@@ -134,10 +124,8 @@ class NoticeServiceTest {
                 "<<pdf content>>".getBytes()
         );
 
-        // when
         noticeService.updateNotice(requestDto, noticeFile);
 
-        // then
         FileInfoResponseDto findFile = fileInfoMapper.findByType(requestDto.getId(), FileType.NOTICE);
         assertThat(findFile).isNotNull(); // UUID 로 저장되어 비교 불가
     }
@@ -145,7 +133,6 @@ class NoticeServiceTest {
     @Test
     @DisplayName("기존 공지사항 게시글에 첨부파일을 제거하여 저장한다.")
     void updateNotice_deleteFile_success() {
-        // given
         Long memberId = saveMemberAndGetMemberId();
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("제목입니다.")
@@ -160,10 +147,8 @@ class NoticeServiceTest {
         );
         noticeService.saveNotice(requestDto, noticeFile);
 
-        // when
         noticeService.updateNotice(requestDto, null);
 
-        // then
         FileInfoResponseDto findFile = fileInfoMapper.findByType(requestDto.getId(), FileType.NOTICE);
         assertThat(findFile).isNull();
     }
@@ -172,7 +157,6 @@ class NoticeServiceTest {
     @Test
     @DisplayName("공지사항 게시글을 삭제한다.")
     void deleteNotice_success() {
-        // given
         Long memberId = saveMemberAndGetMemberId();
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("제목입니다.")
@@ -181,10 +165,8 @@ class NoticeServiceTest {
                 .build();
         noticeService.saveNotice(requestDto, null);
 
-        // when
         noticeService.deleteNotice(requestDto.getId());
 
-        // then
         NoticeResponseDto findNotice = noticeMapper.findNoticeById(requestDto.getId());
         assertThat(findNotice).isNull();
     }
@@ -192,7 +174,6 @@ class NoticeServiceTest {
     @Test
     @DisplayName("공지사항 게시글을 상세 조회한다.")
     void findNoticeByNoticeId() {
-        // given
         Long memberId = saveMemberAndGetMemberId();
         NoticeRequestDto requestDto = NoticeRequestDto.builder()
                 .title("제목입니다.")
@@ -201,10 +182,8 @@ class NoticeServiceTest {
                 .build();
         noticeService.saveNotice(requestDto, null);
 
-        // when
         NoticeResponseDto findNotice = noticeService.findNoticeByNoticeId(requestDto.getId());
 
-        // then
         assertThat(findNotice.getTitle()).isEqualTo(requestDto.getTitle());
         assertThat(findNotice.getContent()).isEqualTo(requestDto.getContent());
         assertThat(findNotice.getPostType()).isEqualTo(NoticeRequestDto.PostType.NOTICE);
@@ -215,7 +194,6 @@ class NoticeServiceTest {
     @Test
     @DisplayName("공지사항 게시글을 모두 조회한다.")
     void findAllNotices() {
-        // given
         Long memberId = saveMemberAndGetMemberId();
 
         NoticeRequestDto requestDto1 = NoticeRequestDto.builder()
@@ -232,10 +210,8 @@ class NoticeServiceTest {
                 .build();
         noticeService.saveNotice(requestDto2, null);
 
-        // when
         List<NoticeResponseDto> noticeList = noticeService.findAllNotices();
 
-        // then
         assertThat(noticeList).hasSize(2);
         assertThat(noticeList)
                 .extracting("title")

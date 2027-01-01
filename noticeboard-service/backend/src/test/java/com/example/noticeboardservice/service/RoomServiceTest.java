@@ -33,7 +33,6 @@ class RoomServiceTest {
     @Test
     @DisplayName("멤버 간 채팅방이 없을 때 메시지 전송 시 채팅방이 자동 생성된다.")
     void insertRoomTest(){
-        // given
         Long senderId = getMemberId("limnjSender@test.com");
         Long receiverId = getMemberId("limnjReceiver@test.com");
         RoomDto roomDto = RoomDto.builder()
@@ -41,10 +40,8 @@ class RoomServiceTest {
                 .higherId(max(senderId, receiverId))
                 .build();
 
-        // when
         roomServiceImpl.insertRoom(roomDto);
 
-        // then
         RoomDto findRoom = roomMapper.findRoomByMembers(senderId, receiverId);// senderId와 receiverId 당 1개
         assertThat(findRoom.getId()).isEqualTo(roomDto.getId());
         assertThat(findRoom.getLowerId()).isEqualTo(roomDto.getLowerId());
@@ -54,7 +51,6 @@ class RoomServiceTest {
     @Test
     @DisplayName("sender 와 receiver 구분없이 멤버 둘의 ID로 채팅방 하나를 조회한다.")
     void findRoomByMembersTest(){
-        // given
         Long memberAId = getMemberId("limnjSender@test.com");
         Long memberBId = getMemberId("limnjReceiver@test.com");
         RoomDto roomDto = RoomDto.builder()
@@ -63,10 +59,8 @@ class RoomServiceTest {
                 .build();
         roomServiceImpl.insertRoom(roomDto);
 
-        // when
         RoomDto findRoom = roomServiceImpl.findRoomByMembers(memberAId, memberBId).orElseThrow();
 
-        // then
         assertThat(findRoom.getId()).isEqualTo(roomDto.getId());
         assertThat(findRoom.getHigherId()).isEqualTo(roomDto.getHigherId());
         assertThat(findRoom.getLowerId()).isEqualTo(roomDto.getLowerId());
@@ -75,7 +69,6 @@ class RoomServiceTest {
     @Test
     @DisplayName("회원이 속한 채팅방들을 모두 조회한다.")
     void findRoomsByMemberIdTest() {
-        // given
         Long memberAId = getMemberId("limnjA@test.com");
         Long memberBId = getMemberId("limnjB@test.com");
         Long memberCId = getMemberId("limnjC@test.com");
@@ -90,10 +83,8 @@ class RoomServiceTest {
         roomServiceImpl.insertRoom(roomAB);
         roomServiceImpl.insertRoom(roomAC);
 
-        // when
         List<RoomDto> rooms = roomServiceImpl.findRoomsByMemberId(memberAId);
 
-        // then
         assertThat(rooms).hasSize(2);
 
         RoomDto firstRoom = rooms.get(0); // 첫번째 방 (A, B)
